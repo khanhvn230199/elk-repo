@@ -1,0 +1,164 @@
+syntax = "proto3";
+
+package metadata;
+
+option go_package = "github.com/test/pb";
+
+import "google/protobuf/timestamp.proto";
+
+// MetadataService handles storing and retrieving metadata with responses
+service MetadataService {
+    // Store metadata and response data
+    rpc StoreMetadata(StoreMetadataRequest) returns (StoreMetadataResponse);
+    
+    // Retrieve metadata by ID
+    rpc GetMetadata(GetMetadataRequest) returns (GetMetadataResponse);
+    
+    // List metadata with pagination
+    rpc ListMetadata(ListMetadataRequest) returns (ListMetadataResponse);
+    
+    // Update existing metadata
+    rpc UpdateMetadata(UpdateMetadataRequest) returns (UpdateMetadataResponse);
+    
+    // Delete metadata
+    rpc DeleteMetadata(DeleteMetadataRequest) returns (DeleteMetadataResponse);
+    
+    // Get auth service metadata specifically
+    rpc GetAuthMetadata(GetAuthMetadataRequest) returns (ListMetadataResponse);
+    
+    // Cross-service calls
+    rpc GetExternalMetadata(GetExternalMetadataRequest) returns (GetMetadataResponse);
+    rpc ListExternalMetadata(ListExternalMetadataRequest) returns (ListMetadataResponse);
+    rpc GetAvailableServices(GetAvailableServicesRequest) returns (GetAvailableServicesResponse);
+}
+
+// Metadata represents the core metadata structure
+message Metadata {
+    string id = 1;
+    string service_name = 2;
+    string endpoint = 3;
+    string method = 4;
+    int32 status_code = 5;
+    google.protobuf.Timestamp created_at = 6;
+    google.protobuf.Timestamp updated_at = 7;
+    map<string, string> headers = 8;
+    map<string, string> query_params = 9;
+    string request_body = 10;
+    string response_body = 11;
+    int64 response_time_ms = 12;
+    string client_ip = 13;
+    string user_agent = 14;
+    map<string, string> custom_fields = 15;
+}
+
+// Store metadata request
+message StoreMetadataRequest {
+    string service_name = 1;
+    string endpoint = 2;
+    string method = 3;
+    int32 status_code = 4;
+    map<string, string> headers = 5;
+    map<string, string> query_params = 6;
+    string request_body = 7;
+    string response_body = 8;
+    int64 response_time_ms = 9;
+    string client_ip = 10;
+    string user_agent = 11;
+    map<string, string> custom_fields = 12;
+}
+
+message StoreMetadataResponse {
+    string id = 1;
+    string message = 2;
+    bool success = 3;
+}
+
+// Get metadata request
+message GetMetadataRequest {
+    string id = 1;
+}
+
+message GetMetadataResponse {
+    Metadata metadata = 1;
+    bool success = 2;
+    string message = 3;
+}
+
+// List metadata request
+message ListMetadataRequest {
+    int32 page = 1;
+    int32 page_size = 2;
+    string service_name = 3;
+    string endpoint = 4;
+    string method = 5;
+    google.protobuf.Timestamp from_date = 6;
+    google.protobuf.Timestamp to_date = 7;
+}
+
+message ListMetadataResponse {
+    repeated Metadata metadata_list = 1;
+    int32 total_count = 2;
+    int32 page = 3;
+    int32 page_size = 4;
+    bool success = 5;
+    string message = 6;
+}
+
+// Update metadata request
+message UpdateMetadataRequest {
+    string id = 1;
+    map<string, string> custom_fields = 2;
+    string response_body = 3;
+}
+
+message UpdateMetadataResponse {
+    bool success = 1;
+    string message = 2;
+}
+
+// Get auth metadata request
+message GetAuthMetadataRequest {
+    int32 page = 1;
+    int32 page_size = 2;
+    string endpoint = 3;
+    string method = 4;
+    google.protobuf.Timestamp from_date = 5;
+    google.protobuf.Timestamp to_date = 6;
+}
+
+// Delete metadata request
+message DeleteMetadataRequest {
+    string id = 1;
+}
+
+message DeleteMetadataResponse {
+    bool success = 1;
+    string message = 2;
+}
+
+// Cross-service metadata requests
+message GetExternalMetadataRequest {
+    string service_name = 1;      // Target service name to call
+    string metadata_id = 2;       // Metadata ID to retrieve
+}
+
+message ListExternalMetadataRequest {
+    string target_service_name = 1;  // Target service name to call
+    string service_name = 2;         // Filter by service name
+    string endpoint = 3;             // Filter by endpoint
+    string method = 4;               // Filter by method
+    int32 page = 5;
+    int32 page_size = 6;
+    google.protobuf.Timestamp from_date = 7;
+    google.protobuf.Timestamp to_date = 8;
+}
+
+message GetAvailableServicesRequest {
+    // Empty request - just to get list of available services
+}
+
+message GetAvailableServicesResponse {
+    repeated string services = 1;
+    bool success = 2;
+    string message = 3;
+} 
