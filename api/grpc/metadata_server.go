@@ -389,7 +389,6 @@ func (s *MetadataServer) logCrossServiceListToTracer(ctx context.Context, operat
 		"page_size":      response.PageSize,
 		"success":        response.Success,
 	}
-
 	// Add gRPC metadata to tracer log
 	if len(grpcMD) > 0 {
 		if grpcJSON, err := json.Marshal(grpcMD); err == nil {
